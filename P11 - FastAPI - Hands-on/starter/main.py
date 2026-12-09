@@ -35,6 +35,16 @@ def daftar_matkul(sks: int | None = None, batas: int = 7):
     return hasil[:batas]
 
 
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(MatkulIn):
+    pass
+
+
 @app.get("/matkul/{kode}")
 def detail_matkul(kode: str):
     for matkul in DATA:
@@ -43,6 +53,22 @@ def detail_matkul(kode: str):
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
 
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
-# TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(matkul: MatkulIn):
+    if any(item["kode"] == matkul.kode for item in DATA):
+        raise HTTPException(status_code=409, detail="Kode mata kuliah sudah ada")
+    DATA.append(matkul.model_dump())
+    return matkul
+
+
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, matkul: MatkulIn):
+    for index, item in enumerate(DATA):
+        if item["kode"] == kode:
+            DATA[index] = matkul.model_dump()
+            return matkul
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+
+# TODO 4: DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
