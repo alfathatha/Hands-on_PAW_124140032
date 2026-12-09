@@ -1,4 +1,6 @@
 import os
+from collections.abc import Generator
+
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
@@ -6,7 +8,11 @@ from sqlalchemy.orm import DeclarativeBase, Session
 load_dotenv()
 engine = create_engine(os.environ["DATABASE_URL"])
 
+
 class Base(DeclarativeBase):
     pass
 
-# TODO: fungsi get_db() yang membuka Session(engine) dan yield
+
+def get_db() -> Generator[Session, None, None]:
+    with Session(engine) as session:
+        yield session
