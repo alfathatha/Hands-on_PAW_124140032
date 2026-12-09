@@ -22,6 +22,11 @@ DATA: list[dict] = [
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
+
+@app.get("/halo/{nama}")
+def halo(nama: str):
+    return {"pesan": f"Halo, {nama}!"}
+
 @app.get("/matkul")
 def daftar_matkul(sks: int | None = None, batas: int = 7):
     hasil = DATA
