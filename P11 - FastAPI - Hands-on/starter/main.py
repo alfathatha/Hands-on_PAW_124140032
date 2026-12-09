@@ -65,10 +65,20 @@ def tambah_matkul(matkul: MatkulIn):
 def ubah_matkul(kode: str, matkul: MatkulIn):
     for index, item in enumerate(DATA):
         if item["kode"] == kode:
-            DATA[index] = matkul.model_dump()
-            return matkul
+            baru = matkul.model_dump()
+            baru["kode"] = kode
+            DATA[index] = baru
+            return baru
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
 
-# TODO 4: DELETE /matkul/{kode} (204)
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus_matkul(kode: str):
+    for index, item in enumerate(DATA):
+        if item["kode"] == kode:
+            del DATA[index]
+            return None
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
